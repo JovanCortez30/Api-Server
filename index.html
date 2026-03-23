@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Usuarios</title>
+</head>
+<body>
+
+<h2>Lista de Usuarios</h2>
+
+<div>
+    <input type="text" id="txtNombre" placeholder="Nombre">
+    <input type="number" id="txtEdad" placeholder="Edad">
+    <button id="btnGuardar">Guardar</button>
+</div>
+
+<ul id="contenedorUsuarios"></ul>
+
+<script>
+
+// URL base de la API simulada
+const API_URL = "http://localhost:3000/usuarios";
+
+// Referencias a elementos del DOM
+const lista = document.getElementById("contenedorUsuarios");
+const inputNombre = document.getElementById("txtNombre");
+const inputEdad = document.getElementById("txtEdad");
+const btnGuardar = document.getElementById("btnGuardar");
+
+/* ============================
+   OBTENER Y MOSTRAR USUARIOS
+============================ */
+async function cargarUsuarios() {
+    try {
+        const response = await fetch(API_URL);
+        const usuarios = await response.json();
+
+        // Limpiar lista antes de renderizar
+        lista.innerHTML = "";
+
+        usuarios.forEach(usuario => {
+            lista.appendChild(crearElementoUsuario(usuario));
+        });
+
+    } catch (err) {
+        console.error("No se pudieron cargar los datos:", err);
+    }
+}
+
+/* ============================
+   CREAR ELEMENTO HTML
+============================ */
+function crearElementoUsuario(usuario) {
+    const item = document.createElement("li");
+
+    const texto = document.createElement("span");
+    texto.textContent = `${usuario.nombre} - ${usuario.edad} años`;
+
+    const btnEliminar = document.createElement("button");
+    btnEliminar.textContent = "Borrar";
+
+    const btnEditar = document.createElement("button");
+    btnEditar.textContent = "Modificar";
+
+    // Eventos
+    btnEliminar.onclick = () => eliminarUsuario(usuario.id);
+    btnEditar.onclick = () => actualizarUsuario(usuario);
+
+    item.appendChild(texto);
+    item.appendChild(btnEliminar);
+    item.appendChild(btnEditar);
+
+    return item;
+}
+
+/* ============================
+   AGREGAR USUARIO (POST)
+============================ */
+async function guardarUsuario() {
+    const nombre = inputNombre.value.trim();
+    const edad = inputEdad.value;
+
+    if (!nombre || !edad) {
+        alert("Datos incompletos");
+        return;
+    }
+
+    const nuevoUsuario = {
+        nombre,
+        edad: Number(edad)
+    };
+
+    try {
+        await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nuevoUsuario)
+        });
+
+        limpiarFormulario();
+        cargarUsuarios();
+
+    } catch (err) {
+        console.error("Error al guardar:", err);
+    }
+}
+
+/* ============================
+   ELIMINAR USUARIO (DELETE)
+============================ */
+async function eliminarUsuario(id) {
+    try {
+        await fetch(`${API_URL}/${id}`, {
+            method: "DELETE"
+        });
+
+        cargarUsuarios();
+
+    } catch (err) {
+        console.error("Error al eliminar:", err);
+    }
+}
+
+/* ============================
+   EDITAR USUARIO (PUT)
+============================ */
+async function actualizarUsuario(usuario) {
+    const nuevoNombre = prompt("Nombre:", usuario.nombre);
+    const nuevaEdad = prompt("Edad:", usuario.edad);
+
+    if (!nuevoNombre || !nuevaEdad) return;
+
+    const datosActualizados = {
+        id: usuario.id,
+        nombre: nuevoNombre,
+        edad: Number(nuevaEdad)
+    };
+
+    try {
+        await fetch(`${API_URL}/${usuario.id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(datosActualizados)
+        });
+
+        cargarUsuarios();
+
+    } catch (err) {
+        console.error("Error al actualizar:", err);
+    }
+}
+
+/* ============================
+   UTILIDADES
+============================ */
+function limpiarFormulario() {
+    inputNombre.value = "";
+    inputEdad.value = "";
+}
+
+/* ============================
+   EVENTOS
+============================ */
+btnGuardar.addEventListener("click", guardarUsuario);
+
+// Inicialización
+cargarUsuarios();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "usuarios": [
+    {
+      "id": "wQjhiz7jrJE",
+      "nombre": "Jovan Arick Cortez Che",
+      "edad": 22
+    },
+    {
+      "nombre": "Agustin Maestro",
+      "edad": 44,
+      "id": "o6Jr1IlI8ng"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
